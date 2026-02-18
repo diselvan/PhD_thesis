@@ -1,0 +1,36 @@
+install.packages("viridisLite")
+
+library(Seurat)
+library(SeuratDisk)
+library(dplyr)
+library(viridisLite)
+library(ggplot2)
+library(patchwork)
+
+###LOAD DATA
+setwd("")
+
+###combined
+combined <- LoadH5Seurat(file = "./data/final.h5seurat")
+Idents(object = combined) <- combined$abbreviation_combined
+
+DefaultAssay(combined) <-"RNA"
+
+#subset
+combined_UI <- subset(combined, subset = batch %in% c("g003", "g009"))
+combined_9dpi <- subset(combined, subset = batch %in% c("g001", "g007"))
+combined_14dpi <- subset(combined, subset = batch %in% c("g002", "g008"))
+
+###SPECIFY GENES
+#proliferation marker
+geneset = c("Mki67", "Top2a", "Pcna", "Myc", "Ccnb1", "Ccnd1")
+geneset = c("Mki67", "Top2a")
+
+##hair placode
+geneset = c("Lgr6", "Lef1", "Lhx2", "Edar", "Foxi3", "Mki67")
+
+###FeaturePlot
+FeaturePlot(combined, features = geneset, split.by = "species", cols = viridis(2, alpha = 1, begin = 0, end = 1, direction = 1, option = "D"))
+
+setwd("C:/Users/User/Desktop/scRNAseq_projects/back-skin-wounds/results/uninjured/signature/")
+ggsave(paste("FeaturePlot_UI_", toString (geneset),"_genes.pdf"), device = "pdf", width = 7.5, height = 5)
